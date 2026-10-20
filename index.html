@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="script.js" defer></script>
+    <script src="js/app.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -17,7 +18,7 @@
             <ul>
                 <li><a href="#summary-balance">Підсумковий баланс</a></li>
                 <li><a href="#add-transaction">Додати операцію</a></li>
-                <li><a href="#transactions-list">Історія операцій</a></li>
+                <li><a href="#history">Історія операцій</a></li>
             </ul>
         </nav>
     </header>
@@ -28,7 +29,7 @@
             <div class="balance__mood" aria-hidden="true">😄</div>
             <div class="balance__main">
                 <h2 class="balance__label">Залишок ліміту</h2>
-                <p class="balance__value">33770.00 грн</p>
+                <p class="balance__value" id="balance">33770.00 грн</p>
                 <p class="balance__status">Усе під контролем</p>
             </div>
             <div class="balance__meta">
@@ -75,46 +76,18 @@
                 </form>
             </section>
  
-            <!-- Секція списку операцій (рядки) -->
-            <section id="transactions-list">
+            <!-- Секція списку операцій -->
+            <section id="history">
                 <h2>Історія операцій</h2>
  
-                <div class="transactions">
-                    <article class="transaction" data-amount="35000">
-                        <h3 class="transaction__name">Зарплата</h3>
-                        <p class="transaction__category"><span class="cat cat--income">Дохід</span></p>
-                        <time class="transaction__date" datetime="2026-09-15">15.09.2026</time>
-                        <span class="amount amount--income">+35000.00 грн</span>
-                    </article>
- 
-                    <article class="transaction" data-amount="-530">
+                <ul id="transactions-list" class="transactions">
+                    <li class="transaction" id="static-example" data-amount="-530">
                         <h3 class="transaction__name">Покупка продуктів</h3>
                         <p class="transaction__category"><span class="cat cat--food">Їжа та продукти</span></p>
                         <time class="transaction__date" datetime="2026-09-14">14.09.2026</time>
                         <span class="amount amount--expense">-530.00 грн</span>
-                    </article>
- 
-                    <article class="transaction" data-amount="-30">
-                        <h3 class="transaction__name">Проїзд у транспорті</h3>
-                        <p class="transaction__category"><span class="cat cat--transport">Транспорт</span></p>
-                        <time class="transaction__date" datetime="2026-09-14">14.09.2026</time>
-                        <span class="amount amount--expense">-30.00 грн</span>
-                    </article>
- 
-                    <article class="transaction" data-amount="-200">
-                        <h3 class="transaction__name">Квиток у кіно</h3>
-                        <p class="transaction__category"><span class="cat cat--entertainment">Розваги та відпочинок</span></p>
-                        <time class="transaction__date" datetime="2026-09-13">13.09.2026</time>
-                        <span class="amount amount--expense">-200.00 грн</span>
-                    </article>
- 
-                    <article class="transaction" data-amount="-470">
-                        <h3 class="transaction__name">Купівля вітамінів</h3>
-                        <p class="transaction__category"><span class="cat cat--health">Здоров'я та аптека</span></p>
-                        <time class="transaction__date" datetime="2026-09-12">12.09.2026</time>
-                        <span class="amount amount--expense">-470.00 грн</span>
-                    </article>
-                </div>
+                    </li>
+                </ul>
             </section>
         </main>
     </div>
@@ -122,8 +95,6 @@
     <footer>
         <p>Розробник: Анжеліка Іващенко &copy; 2026 | Навчальний проєкт</p>
     </footer>
- 
-    <script src="js/app.js"></script>
 </body>
 </html>
  

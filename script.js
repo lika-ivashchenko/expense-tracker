@@ -69,8 +69,9 @@ function createOperationItem(item) {
     const categoryWrap = document.createElement('p');
     categoryWrap.className = 'transaction__category';
     const badge = document.createElement('span');
-    badge.classList.add('cat', `cat--${item.category}`);
-    badge.textContent = categoryNames[item.category];
+    const categoryKey = Object.hasOwn(categoryNames, item.category) ? item.category : 'other';
+    badge.classList.add('cat', `cat--${categoryKey}`);
+    badge.textContent = categoryNames[item.category] ?? item.category;
     categoryWrap.append(badge);
  
     const time = document.createElement('time');
@@ -123,4 +124,3 @@ function printReport(items) {
 renderOperations(operations);
 printOperations(operations);
 printReport(operations);
- 

@@ -1,6 +1,8 @@
 const form = document.querySelector('#add-transaction form');
 const card = document.querySelector('#summary-balance');
 const dateInput = document.querySelector('#transaction-date');
+const amountInput = document.querySelector('#transaction-amount');
+const amountError = document.querySelector('#amount-error');
  
 const states = {
     good: { emoji: '😄', text: 'Усе під контролем' },
@@ -28,22 +30,35 @@ function updateBalance() {
         `Витрачено <strong>${expense.toFixed(2)}</strong> із <strong>${income.toFixed(2)}</strong> грн`;
 }
  
+// Повертає ключ категорії зі списку відомих; для власної назви лишає введений текст
+function resolveCategory(text) {
+    const lower = text.toLowerCase();
+    const key = Object.keys(categoryNames).find(k => categoryNames[k].toLowerCase() === lower);
+    return key || text;
+}
+ 
+// Живе повідомлення про помилку: нуль або від'ємна сума блокує надсилання форми
+amountInput.addEventListener('input', () => {
+    const invalid = amountInput.value !== '' && Number(amountInput.value) <= 0;
+    const message = invalid ? 'Сума має бути більшою за нуль' : '';
+ 
+    amountInput.setCustomValidity(message);
+    amountError.textContent = message;
+    amountInput.classList.toggle('invalid', invalid);
+});
+ 
+// Додає операцію без перезавантаження сторінки, перемальовує список і баланс
 form.addEventListener('submit', event => {
     event.preventDefault();
  
     const name = form.elements.name.value.trim();
     const amount = Number(form.elements.amount.value);
-    const category = form.elements.category.value;
+    const type = form.elements.type.value;
+    const category = resolveCategory(form.elements.category.value.trim());
     const date = form.elements.date.value;
-    if (!name || !amount) return;
+    if (!name || !category || amount <= 0) return;
  
-    operations.unshift({
-        name,
-        category,
-        date,
-        amount,
-        type: category === 'income' ? 'дохід' : 'витрата'
-    });
+    operations.unshift({ name, category, date, amount, type });
  
     renderOperations(operations);
     updateBalance();
@@ -53,4 +68,3 @@ form.addEventListener('submit', event => {
  
 dateInput.valueAsDate = new Date();
 updateBalance();
- 

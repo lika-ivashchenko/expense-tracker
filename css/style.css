@@ -259,6 +259,20 @@ select:focus {
     box-shadow: 0 0 0 3px rgba(75, 58, 140, 0.25);
 }
  
+.form-error {
+    margin: 0.25rem 0 0;
+    font-size: var(--fs-sm);
+    color: var(--expense);
+}
+ 
+.form-error:empty {
+    display: none;
+}
+ 
+input.invalid {
+    border-color: var(--expense);
+}
+ 
 button[type="submit"] {
     width: 100%;
     background-color: var(--primary);
@@ -496,4 +510,3 @@ footer {
         width: 100%;
     }
 }
- 

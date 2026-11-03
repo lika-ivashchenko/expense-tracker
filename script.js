@@ -84,6 +84,14 @@ function createOperationItem(item) {
     amount.textContent = `${item.amount.toFixed(2)} грн (${item.type})`;
  
     li.append(title, categoryWrap, time, amount);
+ 
+    if (item.note) {
+        const note = document.createElement('p');
+        note.className = 'transaction__note';
+        note.textContent = item.note;
+        li.append(note);
+    }
+ 
     return li;
 }
  
@@ -124,3 +132,4 @@ function printReport(items) {
 renderOperations(operations);
 printOperations(operations);
 printReport(operations);
+ 

@@ -201,15 +201,27 @@ section {
     font-size: var(--fs-sm);
 }
  
-/* Форма */
-#add-transaction {
+/* Бічна колонка */
+.sidebar {
+    display: grid;
+    gap: 1.5rem;
+}
+ 
+.sidebar section {
+    margin-bottom: 0;
+}
+ 
+/* Форми */
+#add-transaction,
+#converter {
     background-color: var(--surface);
     padding: 1.25rem;
     border-radius: 8px;
     border: 1px solid var(--border);
 }
  
-#add-transaction h2 {
+#add-transaction h2,
+#converter h2 {
     font-size: var(--fs-lg);
 }
  
@@ -291,6 +303,77 @@ button[type="submit"]:hover {
     background-color: var(--primary-dark);
 }
  
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+ 
+/* Завантаження, помилки, конвертер */
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+ 
+.section-head h2 {
+    margin: 0;
+}
+ 
+.btn-secondary {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+ 
+.btn-secondary:hover:not(:disabled) {
+    background-color: var(--secondary);
+}
+ 
+.load-status {
+    margin: 0 0 1rem;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+ 
+.fetch-error {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--expense);
+    border-left-width: 4px;
+    border-radius: 6px;
+    background-color: #fdecea;
+    font-size: var(--fs-sm);
+    color: var(--expense);
+}
+ 
+.fetch-error:empty {
+    display: none;
+}
+ 
+.convert-result {
+    margin: 1rem 0 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+ 
+.convert-result:empty {
+    display: none;
+}
+ 
+#converter .fetch-error {
+    margin: 1rem 0 0;
+}
+ 
 /* Історія */
 .transactions {
     list-style: none;
@@ -306,7 +389,8 @@ button[type="submit"]:hover {
     grid-template-columns: 1fr auto;
     grid-template-areas:
         "name     amount"
-        "category date";
+        "category date"
+        "note     note";
     column-gap: 0.75rem;
     row-gap: 0.5rem;
     align-items: center;
@@ -329,6 +413,7 @@ button[type="submit"]:hover {
     margin: 0;
     font-size: var(--fs-md);
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
  
 .transaction__category {
@@ -341,6 +426,14 @@ button[type="submit"]:hover {
     font-size: var(--fs-sm);
     color: var(--text-muted);
     text-align: right;
+}
+ 
+.transaction__note {
+    grid-area: note;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
 }
  
 .amount {
@@ -431,7 +524,8 @@ footer {
         font-size: 4.5rem;
     }
  
-    #add-transaction {
+    #add-transaction,
+    #converter {
         padding: 1.5rem;
     }
  
@@ -446,7 +540,9 @@ footer {
  
     .transaction {
         grid-template-columns: 2fr 1.5fr 1fr 1fr;
-        grid-template-areas: "name category date amount";
+        grid-template-areas:
+            "name category date amount"
+            "note note     note note";
         padding: 0.75rem 1.25rem;
     }
  
@@ -496,17 +592,16 @@ footer {
         margin-bottom: 0;
     }
  
-    #add-transaction {
-        position: sticky;
-        top: 1rem;
-    }
- 
     #add-transaction .form-row {
         flex-direction: column;
         gap: 0;
     }
  
     #add-transaction button[type="submit"] {
+        width: 100%;
+    }
+ 
+    #converter button[type="submit"] {
         width: 100%;
     }
 }

@@ -33,8 +33,10 @@ const ExpenseRow = {
         category: { type: String, required: true },
         name: String,
         date: String,
-        note: String
+        note: String,
+        removable: Boolean
     },
+    emits: ['remove'],
     computed: {
         isIncome() {
             return this.type === 'дохід';
@@ -55,6 +57,7 @@ const ExpenseRow = {
             <h3 class="transaction__name">{{ name }}</h3>
             <p class="transaction__category">
                 <span class="cat" :class="'cat--' + categoryKey">{{ categoryLabel }}</span>
+                <button v-if="removable" type="button" class="btn-remove" @click="$emit('remove')">Видалити</button>
             </p>
             <time class="transaction__date" :datetime="date">{{ formattedDate }}</time>
             <span class="amount" :class="isIncome ? 'amount--income' : 'amount--expense'">
@@ -64,28 +67,25 @@ const ExpenseRow = {
         </li>`
 };
 
-let nextId = 6;
-
 const emptyForm = () => ({ name: '', amount: '', type: '', category: '', date: todayISO() });
 
 Vue.createApp({
     components: { ExpenseRow },
     data() {
         return {
-            operations: [
-                { id: 1, name: 'Зарплата', category: 'income', date: '2026-09-15', amount: 35000, type: 'дохід' },
-                { id: 2, name: 'Покупка продуктів', category: 'food', date: '2026-09-14', amount: 530, type: 'витрата' },
-                { id: 3, name: 'Проїзд у транспорті', category: 'transport', date: '2026-09-14', amount: 30, type: 'витрата' },
-                { id: 4, name: 'Квиток у кіно', category: 'entertainment', date: '2026-09-13', amount: 200, type: 'витрата' },
-                { id: 5, name: 'Купівля вітамінів', category: 'health', date: '2026-09-12', amount: 470, type: 'витрата' }
-            ],
+            stored: [],
+            remote: [],
             loading: false,
             loadError: '',
+            storageError: '',
             form: emptyForm(),
             converter: { amount: '', from: 'UAH', to: 'USD', result: '', error: '', busy: false }
         };
     },
     computed: {
+        operations() {
+            return [...this.remote, ...[...this.stored].reverse()];
+        },
         balance() {
             return this.operations.reduce(
                 (sum, op) => (op.type === 'дохід' ? sum + op.amount : sum - op.amount),
@@ -101,6 +101,21 @@ Vue.createApp({
             return this.operations
                 .filter(op => op.type === 'витрата')
                 .reduce((sum, op) => sum + op.amount, 0);
+        },
+        categoryTotals() {
+            const sums = new Map();
+            for (const item of this.stored) {
+                if (item.type !== 'витрата') continue;
+                sums.set(item.category, (sums.get(item.category) ?? 0) + item.amount);
+            }
+            return [...sums]
+                .map(([category, sum]) => ({
+                    category,
+                    sum,
+                    key: Object.hasOwn(categoryNames, category) ? category : 'other',
+                    label: categoryNames[category] ?? category
+                }))
+                .sort((a, b) => b.sum - a.sum);
         },
         percent() {
             if (this.income > 0) return (this.balance / this.income) * 100;
@@ -123,13 +138,42 @@ Vue.createApp({
         }
     },
     methods: {
-        addOperation() {
+        async refreshStored() {
+            this.stored = await getAllItems();
+        },
+        async initStorage() {
+            try {
+                await migrateFromLocalStorage();
+                await this.refreshStored();
+            } catch (error) {
+                this.storageError = 'IndexedDB недоступна (можливо, увімкнено приватний режим). Операції не буде збережено.';
+                console.error(error);
+            }
+        },
+        async addOperation() {
             const { name, amount, type, date } = this.form;
             const category = resolveCategory(this.form.category);
             if (!name || !category || amount <= 0) return;
 
-            this.operations.unshift({ id: nextId++, name, category, date, amount, type });
-            this.form = emptyForm();
+            try {
+                await addItem({ name, category, date, amount, type });
+                await this.refreshStored();
+                this.storageError = '';
+                this.form = emptyForm();
+            } catch (error) {
+                this.storageError = 'Не вдалося зберегти операцію.';
+                console.error(error);
+            }
+        },
+        async removeOperation(id) {
+            try {
+                await deleteItem(id);
+                await this.refreshStored();
+                this.storageError = '';
+            } catch (error) {
+                this.storageError = 'Не вдалося видалити операцію.';
+                console.error(error);
+            }
         },
         async loadOperations() {
             this.loading = true;
@@ -137,8 +181,7 @@ Vue.createApp({
 
             try {
                 const comments = await fetchComments();
-                const local = this.operations.filter(item => item.source !== 'api');
-                this.operations = [...comments.map(commentToOperation), ...local];
+                this.remote = comments.map(commentToOperation);
             } catch (error) {
                 this.loadError = 'Не вдалося завантажити операції. Спробуйте пізніше.';
                 console.error(error);
@@ -166,6 +209,7 @@ Vue.createApp({
         }
     },
     mounted() {
+        this.initStorage();
         this.loadOperations();
     }
-}).mount('#app'); 
+}).mount('#app');

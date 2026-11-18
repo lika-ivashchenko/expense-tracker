@@ -11,6 +11,7 @@
     <style>[v-cloak] { display: none; }</style>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
     <script src="js/api.js" defer></script>
+    <script src="js/db.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
             <ul>
                 <li><a href="#summary-balance">Підсумковий баланс</a></li>
                 <li><a href="#add-transaction">Додати операцію</a></li>
+                <li><a href="#category-totals">Витрати за категоріями</a></li>
                 <li><a href="#converter">Конвертер валют</a></li>
                 <li><a href="#history">Історія операцій</a></li>
             </ul>
@@ -91,6 +93,17 @@
                     </form>
                 </section>
 
+                <section id="category-totals">
+                    <h2>Витрати за категоріями</h2>
+                    <p class="load-status" v-if="!categoryTotals.length">Збережених витрат поки немає</p>
+                    <ul class="totals" v-else>
+                        <li class="totals__row" v-for="row in categoryTotals" :key="row.category">
+                            <span class="cat" :class="'cat--' + row.key">{{ row.label }}</span>
+                            <strong class="totals__sum">{{ row.sum.toFixed(2) }} грн</strong>
+                        </li>
+                    </ul>
+                </section>
+
                 <section id="converter">
                     <h2>Конвертер валют</h2>
                     <form action="#" method="post" @submit.prevent="convert">
@@ -136,6 +149,7 @@
                 </div>
                 <p class="load-status" id="load-status" role="status" v-show="loading">Завантаження…</p>
                 <p class="fetch-error" id="load-error" role="alert">{{ loadError }}</p>
+                <p class="fetch-error" id="storage-error" role="alert">{{ storageError }}</p>
 
                 <ul id="transactions-list" class="transactions">
                     <expense-row
@@ -147,6 +161,8 @@
                         :name="item.name"
                         :date="item.date"
                         :note="item.note"
+                        :removable="item.source !== 'api'"
+                        @remove="removeOperation(item.id)"
                     ></expense-row>
                 </ul>
             </section>

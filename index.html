@@ -12,6 +12,7 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
     <script src="js/api.js" defer></script>
     <script src="js/db.js" defer></script>
+    <script src="js/chart.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -94,7 +95,12 @@
                 </section>
 
                 <section id="category-totals">
-                    <h2>Витрати за категоріями</h2>
+                    <div class="section-head">
+                        <h2>Витрати за категоріями</h2>
+                        <button type="button" class="btn-secondary" :disabled="!chartData.length" @click="replayChart">Повторити</button>
+                    </div>
+                    <canvas ref="chartCanvas" class="pie-chart" width="300" height="300" role="img" aria-label="Кругова діаграма витрат за категоріями" v-show="chartData.length"></canvas>
+                    <p class="pie-hint" v-show="chartData.length">{{ hint }}</p>
                     <p class="load-status" v-if="!categoryTotals.length">Збережених витрат поки немає</p>
                     <ul class="totals" v-else>
                         <li class="totals__row" v-for="row in categoryTotals" :key="row.category">

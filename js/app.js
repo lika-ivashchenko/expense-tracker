@@ -78,6 +78,7 @@ Vue.createApp({
             loading: false,
             loadError: '',
             storageError: '',
+            activeSlice: null,
             form: emptyForm(),
             converter: { amount: '', from: 'UAH', to: 'USD', result: '', error: '', busy: false }
         };
@@ -117,6 +118,26 @@ Vue.createApp({
                 }))
                 .sort((a, b) => b.sum - a.sum);
         },
+        // Власні категорії зливаються в «Інше», щоб кожен сектор мав свій колір
+        chartData() {
+            const byKey = new Map();
+            for (const row of this.categoryTotals) {
+                const slice = byKey.get(row.key) ?? {
+                    label: categoryNames[row.key],
+                    color: categoryColors[row.key],
+                    sum: 0
+                };
+                slice.sum += row.sum;
+                byKey.set(row.key, slice);
+            }
+            return [...byKey.values()].sort((a, b) => b.sum - a.sum);
+        },
+        hint() {
+            const slice = this.activeSlice;
+            return slice
+                ? `${slice.label}: ${slice.sum.toFixed(2)} грн (${slice.percent.toFixed(1)}%)`
+                : 'Наведіть курсор на сектор';
+        },
         percent() {
             if (this.income > 0) return (this.balance / this.income) * 100;
             return this.expense > 0 ? -1 : 100;
@@ -135,6 +156,11 @@ Vue.createApp({
         amountError() {
             const invalid = this.form.amount !== '' && Number(this.form.amount) <= 0;
             return invalid ? 'Сума має бути більшою за нуль' : '';
+        }
+    },
+    watch: {
+        chartData(slices) {
+            this.chart.setData(slices);
         }
     },
     methods: {
@@ -206,10 +232,19 @@ Vue.createApp({
             } finally {
                 this.converter.busy = false;
             }
+        },
+        replayChart() {
+            this.chart.replay();
         }
     },
     mounted() {
+        this.chart = createPieChart(this.$refs.chartCanvas, slice => {
+            this.activeSlice = slice;
+        });
         this.initStorage();
         this.loadOperations();
+    },
+    beforeUnmount() {
+        this.chart.destroy();
     }
 }).mount('#app');

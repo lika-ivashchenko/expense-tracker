@@ -13,6 +13,7 @@
     <script src="js/api.js" defer></script>
     <script src="js/db.js" defer></script>
     <script src="js/chart.js" defer></script>
+    <script src="js/router.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -20,11 +21,8 @@
         <h1>Трекер витрат</h1>
         <nav>
             <ul>
-                <li><a href="#summary-balance">Підсумковий баланс</a></li>
-                <li><a href="#add-transaction">Додати операцію</a></li>
-                <li><a href="#category-totals">Витрати за категоріями</a></li>
-                <li><a href="#converter">Конвертер валют</a></li>
-                <li><a href="#history">Історія операцій</a></li>
+                <li><a href="#/">Головна</a></li>
+                <li><a href="#/stats">Статистика</a></li>
             </ul>
         </nav>
     </header>
@@ -43,133 +41,138 @@
             </div>
         </section>
 
-        <main>
-            <div class="sidebar">
-                <section id="add-transaction">
-                    <h2>Додати нову операцію</h2>
-                    <form action="#" method="post" @submit.prevent="addOperation">
-                        <div class="form-group">
-                            <label for="transaction-name">Назва операції:</label>
-                            <input type="text" id="transaction-name" name="name" v-model.trim="form.name" placeholder="Наприклад: Продукти" required>
-                        </div>
-
-                        <div class="form-row">
+        <main :class="'view-' + route.view">
+            <template v-if="route.view === 'home'">
+                <div class="sidebar">
+                    <section id="add-transaction">
+                        <h2>Додати нову операцію</h2>
+                        <form action="#" method="post" @submit.prevent="addOperation">
                             <div class="form-group">
-                                <label for="transaction-amount">Сума (грн):</label>
-                                <input type="number" id="transaction-amount" name="amount" v-model.number="form.amount" :class="{ invalid: amountError }" placeholder="150" step="0.01" min="0.01" required aria-describedby="amount-error">
-                                <p class="form-error" id="amount-error">{{ amountError }}</p>
+                                <label for="transaction-name">Назва операції:</label>
+                                <input type="text" id="transaction-name" name="name" v-model.trim="form.name" placeholder="Наприклад: Продукти" required>
                             </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="transaction-amount">Сума (грн):</label>
+                                    <input type="number" id="transaction-amount" name="amount" v-model.number="form.amount" :class="{ invalid: amountError }" placeholder="150" step="0.01" min="0.01" required aria-describedby="amount-error">
+                                    <p class="form-error" id="amount-error">{{ amountError }}</p>
+                                </div>
+                                <div class="form-group">
+                                    <label for="transaction-type">Тип:</label>
+                                    <select id="transaction-type" name="type" v-model="form.type" required>
+                                        <option value="" disabled>Оберіть тип</option>
+                                        <option value="дохід">Дохід</option>
+                                        <option value="витрата">Витрата</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="transaction-category">Категорія:</label>
+                                    <input type="text" id="transaction-category" name="category" v-model.trim="form.category" list="category-list" placeholder="Наприклад: Транспорт" required>
+                                    <datalist id="category-list">
+                                        <option value="Їжа та продукти"></option>
+                                        <option value="Транспорт"></option>
+                                        <option value="Розваги та відпочинок"></option>
+                                        <option value="Здоров'я та аптека"></option>
+                                        <option value="Одяг та шопінг"></option>
+                                        <option value="Комунальні / Житло"></option>
+                                        <option value="Інше"></option>
+                                        <option value="Дохід"></option>
+                                    </datalist>
+                                </div>
+                                <div class="form-group">
+                                    <label for="transaction-date">Дата:</label>
+                                    <input type="date" id="transaction-date" name="date" v-model="form.date" required>
+                                </div>
+                            </div>
+
+                            <button type="submit">Додати запис</button>
+                        </form>
+                    </section>
+
+                    <section id="converter">
+                        <h2>Конвертер валют</h2>
+                        <form action="#" method="post" @submit.prevent="convert">
                             <div class="form-group">
-                                <label for="transaction-type">Тип:</label>
-                                <select id="transaction-type" name="type" v-model="form.type" required>
-                                    <option value="" disabled>Оберіть тип</option>
-                                    <option value="дохід">Дохід</option>
-                                    <option value="витрата">Витрата</option>
-                                </select>
+                                <label for="convert-amount">Сума:</label>
+                                <input type="number" id="convert-amount" v-model.number="converter.amount" placeholder="1000" step="0.01" min="0.01" required>
                             </div>
-                        </div>
 
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="transaction-category">Категорія:</label>
-                                <input type="text" id="transaction-category" name="category" v-model.trim="form.category" list="category-list" placeholder="Наприклад: Транспорт" required>
-                                <datalist id="category-list">
-                                    <option value="Їжа та продукти"></option>
-                                    <option value="Транспорт"></option>
-                                    <option value="Розваги та відпочинок"></option>
-                                    <option value="Здоров'я та аптека"></option>
-                                    <option value="Одяг та шопінг"></option>
-                                    <option value="Комунальні / Житло"></option>
-                                    <option value="Інше"></option>
-                                    <option value="Дохід"></option>
-                                </datalist>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="convert-from">З валюти:</label>
+                                    <select id="convert-from" v-model="converter.from">
+                                        <option value="UAH">UAH — гривня</option>
+                                        <option value="USD">USD — долар</option>
+                                        <option value="EUR">EUR — євро</option>
+                                        <option value="PLN">PLN — злотий</option>
+                                        <option value="GBP">GBP — фунт</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="convert-to">У валюту:</label>
+                                    <select id="convert-to" v-model="converter.to">
+                                        <option value="UAH">UAH — гривня</option>
+                                        <option value="USD">USD — долар</option>
+                                        <option value="EUR">EUR — євро</option>
+                                        <option value="PLN">PLN — злотий</option>
+                                        <option value="GBP">GBP — фунт</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="transaction-date">Дата:</label>
-                                <input type="date" id="transaction-date" name="date" v-model="form.date" required>
-                            </div>
-                        </div>
 
-                        <button type="submit">Додати запис</button>
-                    </form>
-                </section>
-
-                <section id="category-totals">
-                    <div class="section-head">
-                        <h2>Витрати за категоріями</h2>
-                        <button type="button" class="btn-secondary" :disabled="!chartData.length" @click="replayChart">Повторити</button>
-                    </div>
-                    <canvas ref="chartCanvas" class="pie-chart" width="300" height="300" role="img" aria-label="Кругова діаграма витрат за категоріями" v-show="chartData.length"></canvas>
-                    <p class="pie-hint" v-show="chartData.length">{{ hint }}</p>
-                    <p class="load-status" v-if="!categoryTotals.length">Збережених витрат поки немає</p>
-                    <ul class="totals" v-else>
-                        <li class="totals__row" v-for="row in categoryTotals" :key="row.category">
-                            <span class="cat" :class="'cat--' + row.key">{{ row.label }}</span>
-                            <strong class="totals__sum">{{ row.sum.toFixed(2) }} грн</strong>
-                        </li>
-                    </ul>
-                </section>
-
-                <section id="converter">
-                    <h2>Конвертер валют</h2>
-                    <form action="#" method="post" @submit.prevent="convert">
-                        <div class="form-group">
-                            <label for="convert-amount">Сума:</label>
-                            <input type="number" id="convert-amount" v-model.number="converter.amount" placeholder="1000" step="0.01" min="0.01" required>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="convert-from">З валюти:</label>
-                                <select id="convert-from" v-model="converter.from">
-                                    <option value="UAH">UAH — гривня</option>
-                                    <option value="USD">USD — долар</option>
-                                    <option value="EUR">EUR — євро</option>
-                                    <option value="PLN">PLN — злотий</option>
-                                    <option value="GBP">GBP — фунт</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="convert-to">У валюту:</label>
-                                <select id="convert-to" v-model="converter.to">
-                                    <option value="UAH">UAH — гривня</option>
-                                    <option value="USD">USD — долар</option>
-                                    <option value="EUR">EUR — євро</option>
-                                    <option value="PLN">PLN — злотий</option>
-                                    <option value="GBP">GBP — фунт</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <button type="submit" id="convert-button" :disabled="converter.busy">Конвертувати</button>
-                        <p class="convert-result" id="convert-result" role="status">{{ converter.result }}</p>
-                        <p class="fetch-error" id="convert-error" role="alert">{{ converter.error }}</p>
-                    </form>
-                </section>
-            </div>
-
-            <section id="history">
-                <div class="section-head">
-                    <h2>Історія операцій</h2>
-                    <button type="button" class="btn-secondary" id="reload-button" :disabled="loading" @click="loadOperations">Оновити</button>
+                            <button type="submit" id="convert-button" :disabled="converter.busy">Конвертувати</button>
+                            <p class="convert-result" id="convert-result" role="status">{{ converter.result }}</p>
+                            <p class="fetch-error" id="convert-error" role="alert">{{ converter.error }}</p>
+                        </form>
+                    </section>
                 </div>
-                <p class="load-status" id="load-status" role="status" v-show="loading">Завантаження…</p>
-                <p class="fetch-error" id="load-error" role="alert">{{ loadError }}</p>
-                <p class="fetch-error" id="storage-error" role="alert">{{ storageError }}</p>
 
-                <ul id="transactions-list" class="transactions">
-                    <expense-row
-                        v-for="item in operations"
-                        :key="item.id"
-                        :amount="item.amount"
-                        :type="item.type"
-                        :category="item.category"
-                        :name="item.name"
-                        :date="item.date"
-                        :note="item.note"
-                        :removable="item.source !== 'api'"
-                        @remove="removeOperation(item.id)"
-                    ></expense-row>
+                <section id="history">
+                    <div class="section-head">
+                        <h2>Останні операції</h2>
+                        <button type="button" class="btn-secondary" id="reload-button" :disabled="loading" @click="loadOperations">Оновити</button>
+                    </div>
+                    <p class="load-status" id="load-status" role="status" v-show="loading">Завантаження…</p>
+                    <p class="fetch-error" id="load-error" role="alert">{{ loadError }}</p>
+                    <p class="fetch-error" id="storage-error" role="alert">{{ storageError }}</p>
+
+                    <transaction-list :items="recent" @remove="removeOperation"></transaction-list>
+                </section>
+            </template>
+
+            <section id="category-page" class="page" v-else-if="route.view === 'category'">
+                <a class="back-link" href="#/stats">← До статистики</a>
+                <div class="section-head">
+                    <h2>{{ categoryTitle }}</h2>
+                    <strong class="category-sum">{{ categorySum.toFixed(2) }} грн</strong>
+                </div>
+                <p class="load-status" v-if="ready && !categoryItems.length">У цій категорії немає збережених витрат</p>
+                <transaction-list :items="categoryItems" @remove="removeOperation"></transaction-list>
+            </section>
+
+            <section id="not-found" class="page" v-else-if="route.view === 'notFound'">
+                <h2>Сторінку не знайдено</h2>
+                <p class="load-status">Такого маршруту не існує.</p>
+                <a class="back-link" href="#/">На головну</a>
+            </section>
+
+            <section id="category-totals" class="page" v-show="route.view === 'stats'">
+                <div class="section-head">
+                    <h2>Витрати за категоріями</h2>
+                    <button type="button" class="btn-secondary" :disabled="!chartData.length" @click="replayChart">Повторити</button>
+                </div>
+                <canvas ref="chartCanvas" class="pie-chart" width="300" height="300" role="img" aria-label="Кругова діаграма витрат за категоріями" v-show="chartData.length"></canvas>
+                <p class="pie-hint" v-show="chartData.length">{{ hint }}</p>
+                <p class="load-status" v-if="!categoryTotals.length">Збережених витрат поки немає</p>
+                <ul class="totals" v-else>
+                    <li class="totals__row" v-for="row in categoryTotals" :key="row.category">
+                        <a class="cat" :class="'cat--' + row.key" :href="row.href">{{ row.label }}</a>
+                        <strong class="totals__sum">{{ row.sum.toFixed(2) }} грн</strong>
+                    </li>
                 </ul>
             </section>
         </main>

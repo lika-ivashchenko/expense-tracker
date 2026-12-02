@@ -18,7 +18,7 @@
  
     --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
- 
+
 *,
 *::before,
 *::after {
@@ -93,7 +93,8 @@ nav a {
     transition: background-color 0.2s ease;
 }
  
-nav a:hover {
+nav a:hover,
+nav a.active {
     background-color: rgba(255, 255, 255, 0.2);
 }
  
@@ -475,6 +476,15 @@ button:disabled {
     border-radius: 50%;
     background-color: var(--dot);
 }
+
+a.cat {
+    text-decoration: none;
+    transition: filter 0.2s ease;
+}
+
+a.cat:hover {
+    filter: brightness(0.94);
+}
  
 .cat--food { --dot: #e07a1f; --cat-bg: #fdf0e3; }
 .cat--transport { --dot: #2a7de1; --cat-bg: #e6f0fc; }
@@ -581,7 +591,7 @@ footer {
         font-size: 3.5rem;
     }
  
-    main {
+    main.view-home {
         display: grid;
         grid-template-columns: 360px 1fr;
         gap: 24px;
@@ -680,6 +690,53 @@ footer {
 
 @media (min-width: 600px) {
     #category-totals {
+        padding: 1.5rem;
+    }
+}
+
+/* Сторінки маршрутів */
+.page {
+    width: 100%;
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+#category-page,
+#not-found {
+    background-color: var(--surface);
+    padding: 1.25rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+#category-page .load-status,
+#not-found .load-status {
+    margin: 0 0 1rem;
+}
+
+.category-sum {
+    font-size: var(--fs-lg);
+    font-variant-numeric: tabular-nums;
+    color: var(--expense);
+    white-space: nowrap;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--primary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+@media (min-width: 600px) {
+    #category-page,
+    #not-found {
         padding: 1.5rem;
     }
 }

@@ -16,6 +16,15 @@ const states = {
     bad: { emoji: '☠️', text: 'Перевитрата' }
 };
 
+const RECENT_LIMIT = 10;
+
+// Маршрути: патерн адреси → ім'я подання, яке показує шаблон (v-if/v-show у #app)
+const routes = [
+    { path: '/', view: 'home' },
+    { path: '/category/:category', view: 'category' },
+    { path: '/stats', view: 'stats' }
+];
+
 const formatMoney = (value, currency) =>
     new Intl.NumberFormat('uk-UA', { style: 'currency', currency }).format(value);
 
@@ -47,6 +56,9 @@ const ExpenseRow = {
         categoryLabel() {
             return categoryNames[this.category] ?? this.category;
         },
+        href() {
+            return categoryHref(this.category);
+        },
         formattedDate() {
             const [year, month, day] = this.date.split('-');
             return `${day}.${month}.${year}`;
@@ -56,7 +68,7 @@ const ExpenseRow = {
         <li class="transaction" :class="isIncome ? 'income' : 'expense'" :data-amount="isIncome ? amount : -amount">
             <h3 class="transaction__name">{{ name }}</h3>
             <p class="transaction__category">
-                <span class="cat" :class="'cat--' + categoryKey">{{ categoryLabel }}</span>
+                <a class="cat" :class="'cat--' + categoryKey" :href="href">{{ categoryLabel }}</a>
                 <button v-if="removable" type="button" class="btn-remove" @click="$emit('remove')">Видалити</button>
             </p>
             <time class="transaction__date" :datetime="date">{{ formattedDate }}</time>
@@ -67,12 +79,35 @@ const ExpenseRow = {
         </li>`
 };
 
+const TransactionList = {
+    components: { ExpenseRow },
+    props: { items: { type: Array, required: true } },
+    emits: ['remove'],
+    template: `
+        <ul class="transactions">
+            <expense-row
+                v-for="item in items"
+                :key="item.id"
+                :amount="item.amount"
+                :type="item.type"
+                :category="item.category"
+                :name="item.name"
+                :date="item.date"
+                :note="item.note"
+                :removable="item.source !== 'api'"
+                @remove="$emit('remove', item.id)"
+            ></expense-row>
+        </ul>`
+};
+
 const emptyForm = () => ({ name: '', amount: '', type: '', category: '', date: todayISO() });
 
 Vue.createApp({
-    components: { ExpenseRow },
+    components: { TransactionList },
     data() {
         return {
+            route: { view: 'home', params: {} },
+            ready: false,
             stored: [],
             remote: [],
             loading: false,
@@ -86,6 +121,22 @@ Vue.createApp({
     computed: {
         operations() {
             return [...this.remote, ...[...this.stored].reverse()];
+        },
+        recent() {
+            return this.operations.slice(0, RECENT_LIMIT);
+        },
+        categoryItems() {
+            const { category } = this.route.params;
+            return this.stored
+                .filter(op => op.type === 'витрата' && op.category === category)
+                .reverse();
+        },
+        categoryTitle() {
+            const { category } = this.route.params;
+            return categoryNames[category] ?? category;
+        },
+        categorySum() {
+            return this.categoryItems.reduce((sum, op) => sum + op.amount, 0);
         },
         balance() {
             return this.operations.reduce(
@@ -114,7 +165,8 @@ Vue.createApp({
                     category,
                     sum,
                     key: Object.hasOwn(categoryNames, category) ? category : 'other',
-                    label: categoryNames[category] ?? category
+                    label: categoryNames[category] ?? category,
+                    href: categoryHref(category)
                 }))
                 .sort((a, b) => b.sum - a.sum);
         },
@@ -161,6 +213,9 @@ Vue.createApp({
     watch: {
         chartData(slices) {
             this.chart.setData(slices);
+        },
+        'route.view'(view) {
+            if (view === 'stats') this.$nextTick(() => this.chart.replay());
         }
     },
     methods: {
@@ -174,6 +229,8 @@ Vue.createApp({
             } catch (error) {
                 this.storageError = 'IndexedDB недоступна (можливо, увімкнено приватний режим). Операції не буде збережено.';
                 console.error(error);
+            } finally {
+                this.ready = true;
             }
         },
         async addOperation() {
@@ -240,6 +297,9 @@ Vue.createApp({
     mounted() {
         this.chart = createPieChart(this.$refs.chartCanvas, slice => {
             this.activeSlice = slice;
+        });
+        createRouter(routes, route => {
+            this.route = route;
         });
         this.initStorage();
         this.loadOperations();

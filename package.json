@@ -1,0 +1,25 @@
+{
+  "name": "expense-tracker",
+  "version": "1.0.0",
+  "description": "Навчальний проєкт з дисципліни «Програмування веб-застосувань».",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lika-ivashchenko/expense-tracker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lika-ivashchenko/expense-tracker/issues"
+  },
+  "homepage": "https://github.com/lika-ivashchenko/expense-tracker#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

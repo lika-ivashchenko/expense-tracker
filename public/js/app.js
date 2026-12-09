@@ -263,8 +263,7 @@ Vue.createApp({
             this.loadError = '';
 
             try {
-                const comments = await fetchComments();
-                this.remote = comments.map(commentToOperation);
+                this.remote = await fetchTransactions();
             } catch (error) {
                 this.loadError = 'Не вдалося завантажити операції. Спробуйте пізніше.';
                 console.error(error);
